@@ -1,16 +1,38 @@
 # Installation
 
-## Prerequisites
+## 1. Install Runtime Dependencies
 
-- **Rust 1.85+** — install via [rustup](https://rustup.rs/) (distro-packaged Rust is often too old):
-  ```bash
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-  ```
-- **FFmpeg** — audio processing
-- **AtomicParsley** — metadata embedding
-- **MP4Box** (from GPAC) — M4B container creation
+Audiobook Forge wraps these tools — install them first.
 
-## Install Audiobook Forge
+**macOS:**
+```bash
+brew install ffmpeg atomicparsley gpac
+```
+
+**Ubuntu/Debian:**
+```bash
+sudo apt install ffmpeg atomicparsley gpac
+```
+
+**Fedora/RHEL:**
+```bash
+sudo dnf install ffmpeg atomicparsley gpac
+```
+
+**Windows:**
+1. **FFmpeg** — download from [ffmpeg.org](https://ffmpeg.org/download.html), add to PATH
+2. **AtomicParsley** — download from [releases](https://github.com/wez/atomicparsley/releases)
+3. **MP4Box/GPAC** — download from [GPAC](https://gpac.wp.imt.fr/downloads/)
+
+## 2. Install Rust
+
+**Rust 1.85+** is required. Distro-packaged Rust (e.g., Ubuntu 24.04 ships 1.75) is often too old — install via [rustup](https://rustup.rs/):
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+## 3. Install Audiobook Forge
 
 ### From crates.io (recommended)
 
@@ -33,29 +55,7 @@ cargo build --release
 cargo install --path .
 ```
 
-## Install Runtime Dependencies
-
-**macOS:**
-```bash
-brew install ffmpeg atomicparsley gpac
-```
-
-**Ubuntu/Debian:**
-```bash
-sudo apt install ffmpeg atomicparsley gpac
-```
-
-**Fedora/RHEL:**
-```bash
-sudo dnf install ffmpeg atomicparsley gpac
-```
-
-**Windows:**
-1. **FFmpeg** — download from [ffmpeg.org](https://ffmpeg.org/download.html), add to PATH
-2. **AtomicParsley** — download from [releases](https://github.com/wez/atomicparsley/releases)
-3. **MP4Box/GPAC** — download from [GPAC](https://gpac.wp.imt.fr/downloads/)
-
-## Verify
+## 4. Verify
 
 ```bash
 audiobook-forge check
