@@ -17,6 +17,7 @@ A fast, multi-process Rust CLI that orchestrates FFmpeg to convert audiobook dir
 | [Configuration](Configuration) | YAML config file and CLI overrides |
 | [Metadata](Metadata) | Metadata sources, Audible integration, and interactive matching |
 | [Troubleshooting](Troubleshooting) | Common issues and solutions |
+| [CLI Reference](CLI-Reference) | Every command and flag, generated from the code |
 
 ## Links
 
