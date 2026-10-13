@@ -25,7 +25,7 @@ sudo dnf install ffmpeg atomicparsley
 
 ## 2. Install Rust
 
-**Rust 1.85+** is required. Distro-packaged Rust (e.g., Ubuntu 24.04 ships 1.75) is often too old — install via [rustup](https://rustup.rs/):
+**Rust 1.88+** is required. Distro-packaged Rust (e.g., Ubuntu 24.04 ships 1.75) is often too old; install via [rustup](https://rustup.rs/):
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
@@ -36,8 +36,10 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ### From crates.io (recommended)
 
 ```bash
-cargo install audiobook-forge
+cargo install --locked audiobook-forge
 ```
+
+`--locked` builds with the dependency versions the release was tested with. Without it, Cargo may pick newer dependencies that need a newer Rust.
 
 ### Latest development version
 
@@ -66,15 +68,18 @@ Expected output:
 → Checking system dependencies...
 
   ✓ FFmpeg
+    AAC Encoders: aac_at (selected), aac
   ✓ AtomicParsley
 
 ✓ All dependencies found
 ```
 
+The encoder list depends on your FFmpeg build and platform (`aac_at` appears only on macOS). An INFO log line naming the detected encoder may also be printed.
+
 ## Updating
 
 ```bash
-cargo install audiobook-forge --force
+cargo install --locked audiobook-forge --force
 ```
 
 ## Uninstalling

@@ -1,6 +1,6 @@
 # Metadata
 
-Audiobook Forge extracts and manages metadata from multiple sources, with configurable priority and fallback behavior.
+Audiobook Forge reads metadata from the source audio during `build`, and can overwrite it with Audible metadata afterwards using `match` or `metadata enrich`.
 
 ## Sources
 
@@ -36,15 +36,15 @@ Audiobook Forge extracts and manages metadata from multiple sources, with config
 | Track | trkn | Track number |
 | Artwork | covr | Embedded cover |
 
-**CUE Sheets:** Chapter markers, track titles, performer info.
+**CUE Sheets:** Chapter markers and titles (used for single-file books).
 
-**Filename Parsing:** When no embedded tags exist. Recognizes patterns like `01 - Chapter Title.mp3`, `Author - Title.mp3`, `Author_-_Title.m4b`.
+**Filename Parsing:** Used by `match` only. Fills in a title or author missing from the M4B tags from an `Author - Title.m4b` or `Author_-_Title.m4b` file name; otherwise the whole file name is the title.
 
-**Folder Name:** Lowest priority fallback. Sanitizes and strips patterns like `[ASIN]`, `(Year)`.
+**Folder Name:** Fallback title during `build`, used verbatim (an `[ASIN]` in the name is kept). It is also the output file name.
 
 ### External Sources
 
-- **Audible** via Audnexus API — comprehensive metadata from 10 regional stores
+- **Audible**: book details and chapters via the Audnexus API, title/author search via Audible's own catalog API, 10 regional stores
 - **Interactive matching** — fuzzy search with confidence scoring
 
 ---
@@ -53,17 +53,19 @@ Audiobook Forge extracts and manages metadata from multiple sources, with config
 
 ### Tag Priority
 
-1. **Audible metadata** — overrides all local tags when fetched
-2. **Embedded audio tags** — ID3/M4A atoms (when `prefer_embedded: true`)
-3. **Filename parsing** — when no embedded tags exist
-4. **Folder name** — absolute fallback
+During `build`:
+
+1. **Embedded audio tags**: ID3/M4A/FLAC tags, first track that has each field
+2. **Folder name**: fallback for the title
+
+Audible tags are not written during `build`. `match` and `metadata enrich` overwrite the tags of an existing M4B with Audible metadata.
 
 ### Cover Art Priority
 
-1. **Standalone files** — `cover.jpg`, `folder.jpg`, etc. (configurable)
-2. **Embedded art** — auto-extracted from first audio file
-3. **Audible cover** — downloaded when Audible metadata is fetched
-4. **None** — if no source provides artwork
+1. **Standalone files**: `cover.jpg`, `folder.jpg`, etc. (configurable)
+2. **Embedded art**: auto-extracted from the first audio file
+3. **Audible cover**: downloaded with `build --fetch-audible`
+4. **None**: if no source provides artwork
 
 ---
 
@@ -71,7 +73,7 @@ Audiobook Forge extracts and manages metadata from multiple sources, with config
 
 ### File Detection
 
-Searches for cover files in this order (case-insensitive): `cover.jpg`, `folder.jpg`, `cover.png`, `folder.png`.
+Recognized file names (exact name, case-insensitive): `cover.jpg`, `folder.jpg`, `cover.png`, `folder.png`. The list is not a priority order: the first matching file found in the folder is used.
 
 Customize in [config](Configuration#metadata):
 ```yaml
@@ -87,10 +89,10 @@ metadata:
 When no standalone cover file is found, Audiobook Forge extracts embedded artwork from the first audio file:
 
 1. Checks for standalone cover files first
-2. If none found, extracts from first MP3 (APIC frame) or M4A (artwork atom)
-3. Saves as temporary `.extracted_cover.jpg`
+2. If none found, extracts from the first audio file (MP3 APIC frame, M4A/M4B artwork atom)
+3. Saves it as `.extracted_cover.jpg` inside the book folder
 4. Embeds into final M4B
-5. Cleans up temp file
+5. Deletes `.extracted_cover.jpg` after a conversion (an M4B merge currently leaves it in place)
 
 Disable with:
 ```yaml
@@ -102,7 +104,7 @@ metadata:
 
 ## Audible Integration
 
-Fetches metadata from Audible's catalog via the [Audnexus API](https://api.audnex.us) (no authentication required).
+Fetches book details and chapters from the [Audnexus API](https://api.audnex.us) and searches Audible's catalog API (no authentication required).
 
 ### What's Fetched
 
@@ -116,7 +118,7 @@ Fetches metadata from Audible's catalog via the [Audnexus API](https://api.audne
 
 ### ASIN Detection
 
-Automatically detects ASINs in folder/file names. Pattern: `B[0-9A-Z]{9}` (starts with `B`, 10 characters total).
+Detects ASINs in folder names (`build`) and in the file path (`metadata enrich --auto-detect`, which also sees the parent folder). Pattern: `B[0-9A-Z]{9}` as a whole word (starts with an uppercase `B`, 10 characters total).
 
 **Supported formats:**
 - `Book Title [B00G3L6JMS]`
@@ -135,7 +137,8 @@ audiobook-forge metadata fetch --title "The Martian" --author "Andy Weir"
 # Enrich existing M4B
 audiobook-forge metadata enrich --file book.m4b --asin B00B5HZGUG
 
-# Auto-fetch during build (requires ASIN in folder names)
+# During build: embeds the Audible cover only (ASIN in folder names,
+# or --audible-auto-match); tags still come from the source files
 audiobook-forge build --root /audiobooks --fetch-audible
 ```
 
@@ -160,10 +163,10 @@ audiobook-forge metadata fetch --asin B00B5HZGUG --region uk
 
 ### Caching
 
-Metadata is cached at `~/.cache/audiobook-forge/audible/` as JSON files named by ASIN. Default TTL: 7 days.
+Metadata is cached as JSON files named by ASIN in the OS cache directory: `~/Library/Caches/audiobook-forge/audible/` on macOS, `~/.cache/audiobook-forge/audible/` on Linux. Default TTL: 7 days (`metadata.audible.cache_duration_hours: 168`; `0` disables the cache).
 
 ```bash
-# Clear cache for one ASIN
+# Clear cache for one ASIN (Linux path; use ~/Library/Caches on macOS)
 rm ~/.cache/audiobook-forge/audible/B00G3L6JMS.json
 
 # Clear all cache
@@ -172,15 +175,17 @@ rm -rf ~/.cache/audiobook-forge/audible/
 
 ### Rate Limiting
 
-Default: 100 requests/minute (token bucket algorithm). Do not exceed this — it's the Audnexus service limit.
+Default: 100 requests/minute (token bucket algorithm), set with `metadata.audible.rate_limit_per_minute`.
 
 ### How Audible Metadata Maps to Tags
 
-When Audible metadata is applied:
-- **Title** → `--title` (with subtitle appended if present)
+When Audible metadata is applied (`match` and `metadata enrich`):
+- **Title** → `--title` (with subtitle appended if present) and `--album` (title only)
 - **Primary author** → `--artist` and `--albumArtist`
 - **Primary narrator** → `--composer` (audiobook convention)
+- **Subtitle** → `--description`
 - **Description** → `--longdesc` and `--comment` (truncated to 4000 chars)
+- **Published year** → `--year`; **first genre** → `--genre`
 - **Publisher** → custom iTunes atom
 - **ASIN** → custom Audible atom (for Audiobookshelf compatibility)
 
@@ -198,7 +203,7 @@ BEETS-inspired fuzzy matching system for M4B files.
 |--------|--------|-------------|
 | Title | 40% | Most important identifier |
 | Author | 30% | Secondary identifier |
-| Duration | 20% | Validates correct edition |
+| Duration | 20% | Validates correct edition (not scored yet: the file's duration is not read) |
 | Year | 10% | Distinguishes versions |
 
 ### Confidence Levels
@@ -206,7 +211,9 @@ BEETS-inspired fuzzy matching system for M4B files.
 - **Green (>96%)** — excellent match
 - **Yellow (88–96%)** — good match, review recommended
 - **Red (80–88%)** — possible match, verify
-- **Below 80%** — not shown
+- **Below 80%**: shown dimmed
+
+A field missing on either side (for example no year in the tags) adds no penalty, so percentages can read high. `--auto` applies the top-ranked candidate whatever its confidence.
 
 ### Usage
 
@@ -226,16 +233,3 @@ audiobook-forge match --file "Book.m4b" --title "Title" --author "Author"
 # Preview without applying
 audiobook-forge match --dir /path --dry-run
 ```
-
-### Match Mode in Config
-
-Controls whether matching runs automatically during `build`:
-
-```yaml
-metadata:
-  match_mode: disabled  # disabled | auto | interactive
-```
-
-- `disabled` — use the `match` command manually
-- `auto` — auto-select best match during build
-- `interactive` — prompt during build

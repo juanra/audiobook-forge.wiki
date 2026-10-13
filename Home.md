@@ -22,5 +22,4 @@ A fast, multi-process Rust CLI that orchestrates FFmpeg to convert audiobook dir
 
 - [GitHub Repository](https://github.com/juanra/audiobook-forge)
 - [Issues](https://github.com/juanra/audiobook-forge/issues)
-- [Discussions](https://github.com/juanra/audiobook-forge/discussions)
 - [Releases](https://github.com/juanra/audiobook-forge/releases)
