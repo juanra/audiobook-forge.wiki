@@ -126,12 +126,13 @@ See [Metadata — Audible Integration](Metadata#audible-integration) for full do
 
 | Setting | Default | Options | Description |
 |---------|---------|---------|-------------|
-| `aac_encoder` | `"auto"` | `auto`, `aac_at`, `libfdk_aac`, `aac` | AAC encoder selection |
+| `aac_encoder` | `"auto"` | `auto`, `aac_at`, `libfdk_aac`, `aac`, `aac_mf` | AAC encoder selection |
 
 - `auto` — detect best available
 - `aac_at` — Apple hardware-accelerated (macOS only)
 - `libfdk_aac` — Fraunhofer FDK AAC (if compiled into FFmpeg)
 - `aac` — FFmpeg built-in (fallback)
+- `aac_mf`: Windows Media Foundation. Never picked by `auto` yet; select it explicitly. Supports only 44.1/48 kHz and 96 to 192 kbps.
 
 ```yaml
 advanced:

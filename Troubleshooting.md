@@ -2,7 +2,7 @@
 
 ## Dependencies
 
-### FFmpeg / AtomicParsley / MP4Box Not Found
+### FFmpeg / AtomicParsley Not Found
 
 ```
 ✗ FFmpeg not found in PATH
@@ -12,13 +12,13 @@ Install the missing tool for your platform:
 
 ```bash
 # macOS
-brew install ffmpeg atomicparsley gpac
+brew install ffmpeg atomicparsley
 
 # Ubuntu/Debian
-sudo apt install ffmpeg atomicparsley gpac
+sudo apt install ffmpeg atomicparsley
 
 # Fedora/RHEL
-sudo dnf install ffmpeg atomicparsley gpac
+sudo dnf install ffmpeg atomicparsley
 ```
 
 Verify with `audiobook-forge check`.

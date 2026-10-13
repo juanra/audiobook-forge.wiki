@@ -6,23 +6,22 @@ Audiobook Forge wraps these tools — install them first.
 
 **macOS:**
 ```bash
-brew install ffmpeg atomicparsley gpac
+brew install ffmpeg atomicparsley
 ```
 
 **Ubuntu/Debian:**
 ```bash
-sudo apt install ffmpeg atomicparsley gpac
+sudo apt install ffmpeg atomicparsley
 ```
 
 **Fedora/RHEL:**
 ```bash
-sudo dnf install ffmpeg atomicparsley gpac
+sudo dnf install ffmpeg atomicparsley
 ```
 
 **Windows:**
 1. **FFmpeg** — download from [ffmpeg.org](https://ffmpeg.org/download.html), add to PATH
 2. **AtomicParsley** — download from [releases](https://github.com/wez/atomicparsley/releases)
-3. **MP4Box/GPAC** — download from [GPAC](https://gpac.wp.imt.fr/downloads/)
 
 ## 2. Install Rust
 
@@ -68,7 +67,6 @@ Expected output:
 
   ✓ FFmpeg
   ✓ AtomicParsley
-  ✓ MP4Box
 
 ✓ All dependencies found
 ```

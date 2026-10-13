@@ -136,7 +136,7 @@ audiobook-forge metadata enrich --file "Book.m4b" \
   --chapters chapters.txt --update-chapters-only
 ```
 
-**Chapter sources:** Audnex API, text files (simple/timestamped/MP4Box format), EPUB files.
+**Chapter sources:** Audnex API, text files (simple/timestamped/MP4Box-style `CHAPTER1=` format), EPUB files.
 
 **Merge strategies:** `keep-timestamps` (default for text/EPUB), `replace-all`, `skip-on-mismatch`, `interactive` (default).
 
